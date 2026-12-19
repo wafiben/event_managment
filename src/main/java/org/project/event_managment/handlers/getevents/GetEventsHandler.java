@@ -2,11 +2,11 @@ package org.project.event_managment.handlers.getevents;
 
 import org.project.event_managment.domain.EventEntity;
 import org.project.event_managment.port.out.EventStoreRepo;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Component
+@Service
 public class GetEventsHandler {
     private final EventStoreRepo eventStoreRepo;
 

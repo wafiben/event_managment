@@ -4,14 +4,17 @@ public class EventEntity {
     private String id;
     private Status status;
     private String createdAt;
-    private String type;
+    private EventType type;
 
-
-    public EventEntity(String id, Status status, String createdAt, String type) {
+    public EventEntity(String id, Status status, String createdAt, EventType type) {
         this.id = id;
         this.status = status;
         this.createdAt = createdAt;
         this.type = type;
+    }
+
+    public EventEntity() {
+
     }
 
     public String getId() {
@@ -38,11 +41,11 @@ public class EventEntity {
         this.createdAt = createdAt;
     }
 
-    public String getType() {
+    public EventType getType() {
         return type;
     }
 
-    public void setType(String type) {
+    public void setType(EventType type) {
         this.type = type;
     }
 }

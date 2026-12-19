@@ -1,12 +1,14 @@
-package org.project.event_managment.getevents;
+package org.project.event_managment.unittest.getevents;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.project.event_managment.domain.EventEntity;
+import org.project.event_managment.domain.EventType;
 import org.project.event_managment.domain.Status;
 import org.project.event_managment.handlers.getevents.GetEventsHandler;
 import org.project.event_managment.handlers.getevents.GetEventsQuery;
 import org.project.event_managment.infrastructure.EventStoreRepoInMemory;
+import org.project.event_managment.port.out.EventStoreRepo;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -16,7 +18,8 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GetEventsUnitTests {
 
     private GetEventsHandler getEventsHandler;
-    private EventStoreRepoInMemory eventStoreRepoInMemory;
+
+    private EventStoreRepo eventStoreRepoInMemory;
 
     @BeforeEach
     void setUp() {
@@ -37,8 +40,8 @@ public class GetEventsUnitTests {
     @Test
     void shouldFilterByStatus() {
         // Given
-        eventStoreRepoInMemory.saveEvent(new EventEntity("1", Status.PUBLISHED, "2024-01-01T10:00:00", "UserRegisteredEvent"));
-        eventStoreRepoInMemory.saveEvent(new EventEntity("2", Status.FAILED,    "2024-01-01T11:00:00", "OrderCreatedEvent"));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("1", Status.PUBLISHED, "2024-01-01T10:00:00", EventType.USER_REGISTERED));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("2", Status.FAILED, "2024-01-01T11:00:00", EventType.ORDER_CREATED));
 
         GetEventsQuery query = new GetEventsQuery(null, "PUBLISHED", null, null);
         // When
@@ -51,23 +54,23 @@ public class GetEventsUnitTests {
     @Test
     void shouldFilterByType() {
         // Given
-        eventStoreRepoInMemory.saveEvent(new EventEntity("1", Status.PUBLISHED, "2024-01-01T10:00:00", "UserRegisteredEvent"));
-        eventStoreRepoInMemory.saveEvent(new EventEntity("2", Status.PUBLISHED, "2024-01-01T11:00:00", "OrderCreatedEvent"));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("1", Status.PUBLISHED, "2024-01-01T10:00:00", EventType.USER_REGISTERED));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("2", Status.PUBLISHED, "2024-01-01T11:00:00", EventType.ORDER_CREATED));
 
-        GetEventsQuery query = new GetEventsQuery("UserRegisteredEvent", null, null, null);
+        GetEventsQuery query = new GetEventsQuery(EventType.USER_REGISTERED.toString(), null, null, null);
         // When
         List<EventEntity> result = getEventsHandler.getEvents(query);
         // Then
         assertEquals(1, result.size());
-        assertEquals("UserRegisteredEvent", result.get(0).getType());
+        assertEquals(EventType.USER_REGISTERED, result.get(0).getType());
     }
 
     @Test
     void shouldFilterByDateRange() {
         // Given
-        eventStoreRepoInMemory.saveEvent(new EventEntity("1", Status.PUBLISHED, "2024-01-01T08:00:00", "UserRegisteredEvent"));
-        eventStoreRepoInMemory.saveEvent(new EventEntity("2", Status.PUBLISHED, "2024-01-01T12:00:00", "OrderCreatedEvent"));
-        eventStoreRepoInMemory.saveEvent(new EventEntity("3", Status.PUBLISHED, "2024-01-01T18:00:00", "OrderCreatedEvent"));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("1", Status.PUBLISHED, "2024-01-01T08:00:00", EventType.USER_REGISTERED));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("2", Status.PUBLISHED, "2024-01-01T12:00:00", EventType.ORDER_CREATED));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("3", Status.PUBLISHED, "2024-01-01T18:00:00", EventType.ORDER_CREATED));
 
         GetEventsQuery query = new GetEventsQuery(
                 null, null,
