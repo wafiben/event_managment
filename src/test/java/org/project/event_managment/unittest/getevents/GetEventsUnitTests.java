@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.project.event_managment.domain.EventEntity;
 import org.project.event_managment.domain.EventType;
 import org.project.event_managment.domain.Status;
+import org.project.event_managment.domain.errors.EventNotFound;
 import org.project.event_managment.handlers.getevents.GetEventsHandler;
 import org.project.event_managment.handlers.getevents.GetEventsQuery;
 import org.project.event_managment.infrastructure.EventStoreRepoInMemory;
@@ -94,5 +95,17 @@ public class GetEventsUnitTests {
         EventEntity result = getEventsHandler.getOneEvent("3");
         // Then
         assertEquals(EventType.PRODUCT_CREATED, result.getType());
+    }
+
+    @Test
+    void shouldThrowEventWhenNotNotFound() {
+        // Given
+        eventStoreRepoInMemory.saveEvent(new EventEntity("1", Status.PUBLISHED, "2024-01-01T08:00:00", EventType.USER_REGISTERED));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("2", Status.PUBLISHED, "2024-01-01T12:00:00", EventType.ORDER_CREATED));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("3", Status.PUBLISHED, "2024-01-01T18:00:00", EventType.PRODUCT_CREATED));
+        // When
+        assertThrows(EventNotFound.class, () ->
+                getEventsHandler.getOneEvent("4")
+        );
     }
 }

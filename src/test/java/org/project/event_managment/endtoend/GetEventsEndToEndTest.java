@@ -12,12 +12,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 import java.util.UUID;
 
+import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class GetEventsEndToEndTest extends AbstractIntegrationTest {
 
@@ -49,6 +52,7 @@ public class GetEventsEndToEndTest extends AbstractIntegrationTest {
                 EventType.USER_REGISTERED
         );
         eventStoreRepoImpl.saveEvent(event);
+        System.out.println("ss");
 
         // When — appel GET /events
         String url = "http://localhost:" + port + "/events";
@@ -72,7 +76,6 @@ public class GetEventsEndToEndTest extends AbstractIntegrationTest {
 
         // When
         String endpoint = url + "?type=USER_REGISTERED";
-        System.out.println("==>" + endpoint);
         ResponseEntity<List> response = restTemplate.exchange(
                 endpoint, HttpMethod.GET, null, new ParameterizedTypeReference<List>() {
                 }
@@ -122,5 +125,32 @@ public class GetEventsEndToEndTest extends AbstractIntegrationTest {
         EventResponseDTO event = response.getBody().get(0);
         assertEquals(EventType.ORDER_CREATED.toString(), event.getType());
         assertEquals("PUBLISHED", event.getStatus());
+    }
+
+    @Test
+    void shouldGetOneEvent() {
+        // Given
+        String id = UUID.randomUUID().toString();
+        eventStoreRepoImpl.saveEvent(new EventEntity(id, Status.PUBLISHED, "2024-01-01T12:00:00Z", EventType.ORDER_CREATED));
+        // When
+        // When
+        ResponseEntity<EventResponseDTO> response = restTemplate.getForEntity(
+                baseUrl() + "/events/" + id, EventResponseDTO.class);
+
+        // Then
+        assertEquals(200, response.getStatusCode().value());
+        assertNotNull(response.getBody());
+        assertEquals(id, response.getBody().getId());
+        assertEquals(EventType.ORDER_CREATED.name(), response.getBody().getType());
+        assertEquals(Status.PUBLISHED.name(), response.getBody().getStatus());
+
+    }
+
+    @Test
+    void shouldReturn404WhenEventDoesNotExist() {
+        String url = baseUrl() + "/events/" + UUID.randomUUID();
+
+        assertThrows(HttpClientErrorException.NotFound.class,
+                () -> restTemplate.getForEntity(url, String.class));
     }
 }

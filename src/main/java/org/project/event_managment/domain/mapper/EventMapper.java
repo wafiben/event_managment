@@ -7,17 +7,21 @@ import org.project.event_managment.domain.Status;
 import org.project.event_managment.infrastructure.EventJpaEntity;
 import org.springframework.stereotype.Component;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAccessor;
+import java.util.UUID;
 
 @Component
 public class EventMapper {
+
     public EventResponseDTO toDTO(EventEntity domain) {
         if (domain == null) return null;
         return new EventResponseDTO(
                 domain.getId(),
-                domain.getType().toString(),
+                domain.getType().name(),
                 domain.getStatus() != null ? domain.getStatus().name() : null,
                 domain.getCreatedAt()
         );
@@ -36,12 +40,22 @@ public class EventMapper {
     public EventJpaEntity toJpa(EventEntity domain) {
         if (domain == null) return null;
         return new EventJpaEntity(
-                null,
+                UUID.fromString(domain.getId()),
                 domain.getType().name(),
                 domain.getStatus() != null ? domain.getStatus().name() : null,
-                domain.getCreatedAt() != null
-                        ? LocalDateTime.ofInstant(Instant.parse(domain.getCreatedAt()), ZoneOffset.UTC)
-                        : null
+                parseDate(domain.getCreatedAt())
         );
+    }
+
+    private LocalDateTime parseDate(String value) {
+        if (value == null) return null;
+
+        TemporalAccessor date = DateTimeFormatter.ISO_DATE_TIME
+                .parseBest(value, OffsetDateTime::from, LocalDateTime::from);
+
+        if (date instanceof OffsetDateTime withZone) {
+            return withZone.withOffsetSameInstant(ZoneOffset.UTC).toLocalDateTime();
+        }
+        return (LocalDateTime) date;
     }
 }
