@@ -78,3 +78,11 @@ payload='{"id":"550e8400-e29b-41d4-a716-446655440001","status":"PENDING","create
 
 echo '-Dawt.toolkit.name=XToolkit' > ~/idea-x11.vmoptions && IDEA_VM_OPTIONS="$HOME/idea-x11.vmoptions" snap run
 intellij-idea-community
+
+
+
+For the swagger OpenAPI page
+
+```bash
+http://localhost:8085/swagger-ui/index.html
+```
