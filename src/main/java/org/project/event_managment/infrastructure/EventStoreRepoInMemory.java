@@ -15,6 +15,9 @@ public class EventStoreRepoInMemory implements EventStoreRepo {
     private List<EventEntity> eventEntities = new ArrayList<EventEntity>();
 
     public List<EventEntity> listEvents(GetEventsQuery query) {
+        if (query == null) {
+            return new ArrayList<>(eventEntities);
+        }
         return eventEntities.stream()
                 .filter(event -> query.type() == null || EventType.valueOf(query.type()).equals(event.getType()))
                 .filter(event -> query.status() == null || query.status().equals(event.getStatus().name()))

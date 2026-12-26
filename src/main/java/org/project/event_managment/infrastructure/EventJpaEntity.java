@@ -10,7 +10,6 @@ import java.util.UUID;
 public class EventJpaEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
     @Column(name = "type", nullable = false)
