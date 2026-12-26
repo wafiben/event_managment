@@ -7,7 +7,9 @@ import org.project.event_managment.domain.Status;
 import org.project.event_managment.infrastructure.EventJpaEntity;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 @Component
 public class EventMapper {
@@ -25,8 +27,8 @@ public class EventMapper {
         if (jpa == null) return null;
         return new EventEntity(
                 jpa.getId().toString(),
-                Status.valueOf(jpa.getStatus()),
-                jpa.getCreatedAt().toString(),
+                jpa.getStatus() != null ? Status.valueOf(jpa.getStatus()) : null,
+                jpa.getCreatedAt() != null ? jpa.getCreatedAt().toString() : null,
                 EventType.valueOf(jpa.getType())
         );
     }
@@ -37,7 +39,9 @@ public class EventMapper {
                 null,
                 domain.getType().name(),
                 domain.getStatus() != null ? domain.getStatus().name() : null,
-                domain.getCreatedAt() != null ? LocalDateTime.parse(domain.getCreatedAt()) : null
+                domain.getCreatedAt() != null
+                        ? LocalDateTime.ofInstant(Instant.parse(domain.getCreatedAt()), ZoneOffset.UTC)
+                        : null
         );
     }
 }
