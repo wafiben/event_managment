@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class EventStoreRepoImpl implements EventStoreRepo {
@@ -34,11 +35,14 @@ public class EventStoreRepoImpl implements EventStoreRepo {
 
 
     public void saveEvent(EventEntity event) {
-        eventJpaRepository.save(eventJpaMapper.toJpa(event));
+        EventJpaEntity entity = eventJpaMapper.toJpa(event);
+        entity.setId(UUID.fromString(event.getId()));
+        eventJpaRepository.save(entity);
     }
 
     @Override
     public Optional<EventEntity> findById(String id) {
-        return Optional.empty();
+        return eventJpaRepository.findById(UUID.fromString(id))
+                .map(eventJpaMapper::toDomain);
     }
 }
