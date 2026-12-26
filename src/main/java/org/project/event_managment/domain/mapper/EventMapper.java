@@ -2,6 +2,7 @@ package org.project.event_managment.domain.mapper;
 
 import org.project.event_managment.controller.EventResponseDTO;
 import org.project.event_managment.domain.EventEntity;
+import org.project.event_managment.domain.EventType;
 import org.project.event_managment.domain.Status;
 import org.project.event_managment.infrastructure.EventJpaEntity;
 import org.springframework.stereotype.Component;
@@ -14,7 +15,7 @@ public class EventMapper {
         if (domain == null) return null;
         return new EventResponseDTO(
                 domain.getId(),
-                domain.getType(),
+                domain.getType().toString(),
                 domain.getStatus() != null ? domain.getStatus().name() : null,
                 domain.getCreatedAt()
         );
@@ -26,7 +27,7 @@ public class EventMapper {
                 jpa.getId().toString(),
                 Status.valueOf(jpa.getStatus()),
                 jpa.getCreatedAt().toString(),
-                jpa.getType()
+                EventType.valueOf(jpa.getType())
         );
     }
 
@@ -34,7 +35,7 @@ public class EventMapper {
         if (domain == null) return null;
         return new EventJpaEntity(
                 null,
-                domain.getType(),
+                domain.getType().name(),
                 domain.getStatus() != null ? domain.getStatus().name() : null,
                 domain.getCreatedAt() != null ? LocalDateTime.parse(domain.getCreatedAt()) : null
         );

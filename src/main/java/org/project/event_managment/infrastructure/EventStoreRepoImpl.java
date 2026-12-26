@@ -7,6 +7,7 @@ import org.project.event_managment.port.out.EventStoreRepo;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class EventStoreRepoImpl implements EventStoreRepo {
@@ -34,5 +35,10 @@ public class EventStoreRepoImpl implements EventStoreRepo {
 
     public void saveEvent(EventEntity event) {
         eventJpaRepository.save(eventJpaMapper.toJpa(event));
+    }
+
+    @Override
+    public Optional<EventEntity> findById(String id) {
+        return Optional.empty();
     }
 }

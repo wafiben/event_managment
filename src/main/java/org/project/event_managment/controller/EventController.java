@@ -23,7 +23,7 @@ public class EventController {
 
     @GetMapping()
     @ResponseStatus(HttpStatus.OK)
-    public List<EventResponseDTO> listEvents(
+    public List<EventResponseDTO> listEvents (
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,

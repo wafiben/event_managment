@@ -1,14 +1,14 @@
-package org.project.event_managment.end2end;
+package org.project.event_managment.endtoend;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.project.event_managment.controller.EventResponseDTO;
 import org.project.event_managment.domain.EventEntity;
+import org.project.event_managment.domain.EventType;
 import org.project.event_managment.domain.Status;
 import org.project.event_managment.infrastructure.EventJpaRepository;
 import org.project.event_managment.infrastructure.EventStoreRepoImpl;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
@@ -21,8 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class GetEventsEndToEndTest extends AbstractIntegrationTest {
 
-    @LocalServerPort
-    private int port;
+    private String url;
 
     private RestTemplate restTemplate;
 
@@ -35,6 +34,7 @@ public class GetEventsEndToEndTest extends AbstractIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        url = baseUrl() + "/events";
         restTemplate = new RestTemplate();
         eventJpaRepository.deleteAll();
     }
@@ -46,7 +46,7 @@ public class GetEventsEndToEndTest extends AbstractIntegrationTest {
                 UUID.randomUUID().toString(),
                 Status.PUBLISHED,
                 "2024-01-01T10:00:00",
-                "UserRegisteredEvent"
+                EventType.USER_REGISTERED
         );
         eventStoreRepoImpl.saveEvent(event);
 
@@ -67,13 +67,14 @@ public class GetEventsEndToEndTest extends AbstractIntegrationTest {
     @Test
     void shouldFilterByType() {
         // Given
-        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T10:00:00", "UserRegisteredEvent"));
-        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T11:00:00", "OrderCreatedEvent"));
+        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T10:00:00", EventType.USER_REGISTERED));
+        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T11:00:00", EventType.ORDER_CREATED));
 
         // When
-        String url = "http://localhost:" + port + "/events?type=UserRegisteredEvent";
+        String endpoint = url + "?type=USER_REGISTERED";
+        System.out.println("==>" + endpoint);
         ResponseEntity<List> response = restTemplate.exchange(
-                url, HttpMethod.GET, null, new ParameterizedTypeReference<List>() {
+                endpoint, HttpMethod.GET, null, new ParameterizedTypeReference<List>() {
                 }
         );
 
@@ -85,8 +86,8 @@ public class GetEventsEndToEndTest extends AbstractIntegrationTest {
     @Test
     void shouldFilterByStatus() {
         // Given
-        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T10:00:00", "UserRegisteredEvent"));
-        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.FAILED, "2024-01-01T11:00:00", "OrderCreatedEvent"));
+        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T10:00:00", EventType.USER_REGISTERED));
+        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.FAILED, "2024-01-01T11:00:00", EventType.ORDER_CREATED));
 
         // When
         String url = "http://localhost:" + port + "/events?status=FAILED";
@@ -103,9 +104,9 @@ public class GetEventsEndToEndTest extends AbstractIntegrationTest {
     @Test
     void shouldFilterByDateRange() {
         // Given
-        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T08:00:00", "UserRegisteredEvent"));
-        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T12:00:00", "OrderCreatedEvent"));
-        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T18:00:00", "OrderCreatedEvent"));
+        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T08:00:00", EventType.USER_REGISTERED));
+        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T12:00:00", EventType.ORDER_CREATED));
+        eventStoreRepoImpl.saveEvent(new EventEntity(UUID.randomUUID().toString(), Status.PUBLISHED, "2024-01-01T18:00:00", EventType.ORDER_CREATED));
 
         // When
         String url = "http://localhost:" + port + "/events?from=2024-01-01T10:00:00&to=2024-01-01T15:00:00";
@@ -119,7 +120,7 @@ public class GetEventsEndToEndTest extends AbstractIntegrationTest {
         assertEquals(1, response.getBody().size());
 
         EventResponseDTO event = response.getBody().get(0);
-        assertEquals("OrderCreatedEvent", event.getType());
+        assertEquals(EventType.ORDER_CREATED.toString(), event.getType());
         assertEquals("PUBLISHED", event.getStatus());
     }
 }
