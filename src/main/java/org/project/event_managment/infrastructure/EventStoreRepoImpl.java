@@ -36,7 +36,6 @@ public class EventStoreRepoImpl implements EventStoreRepo {
 
     public void saveEvent(EventEntity event) {
         EventJpaEntity entity = eventJpaMapper.toJpa(event);
-        entity.setId(UUID.fromString(event.getId()));
         eventJpaRepository.save(entity);
     }
 
