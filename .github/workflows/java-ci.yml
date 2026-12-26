@@ -39,6 +39,10 @@ jobs:
       - name: Run unit tests
         run: mvn -B -ntp test -Dtest='!**/endtoend/**'
 
+      # Lance les tests end-to-end (Testcontainers utilise le Docker du runner)
+      - name: Run end-to-end tests
+        run: mvn -B -ntp test -Dtest='**/endtoend/**/*Test'
+
       # Compile et package le projet sans relancer les tests
       - name: Build with Maven
         run: mvn -B -ntp clean package -DskipTests
