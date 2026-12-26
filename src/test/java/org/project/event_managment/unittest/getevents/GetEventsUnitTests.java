@@ -83,4 +83,16 @@ public class GetEventsUnitTests {
         assertEquals(1, result.size());
         assertEquals("2", result.get(0).getId());
     }
+
+    @Test
+    void shouldGetOneEvent() {
+        // Given
+        eventStoreRepoInMemory.saveEvent(new EventEntity("1", Status.PUBLISHED, "2024-01-01T08:00:00", EventType.USER_REGISTERED));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("2", Status.PUBLISHED, "2024-01-01T12:00:00", EventType.ORDER_CREATED));
+        eventStoreRepoInMemory.saveEvent(new EventEntity("3", Status.PUBLISHED, "2024-01-01T18:00:00", EventType.PRODUCT_CREATED));
+        // When
+        EventEntity result = getEventsHandler.getOneEvent("3");
+        // Then
+        assertEquals(EventType.PRODUCT_CREATED, result.getType());
+    }
 }
